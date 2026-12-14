@@ -47,10 +47,12 @@ function Clause({text}: { text: string }) {
     const m = text.match(/^(\d+\.\d+\.?)\s+([\s\S]*)$/);
     // Абзац без номера внутри раздела выравниваем по тексту пунктов
     if (!m) return <p className="pl-[3.25rem]"><RichText text={text}/></p>;
+    // «7.1 Prices and Availability» — подзаголовок пункта: короткий и без точки в конце, абзацы идут ниже
+    const heading = m[2].length <= 70 && !/[.:;!?]$/.test(m[2]);
     return (
-        <p className="flex gap-3">
+        <p className={`flex gap-3 ${heading ? "pt-2" : ""}`}>
             <span className="shrink-0 min-w-[2.5rem] font-semibold text-[#12100F] tabular-nums">{m[1].replace(/\.$/, "")}</span>
-            <span className="min-w-0"><RichText text={m[2]}/></span>
+            <span className={`min-w-0 ${heading ? "font-semibold text-[#12100F]" : ""}`}><RichText text={m[2]}/></span>
         </p>
     );
 }

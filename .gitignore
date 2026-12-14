@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Markdown-файлы (заметки, AGENTS.md от next dev) в репозиторий не попадают
+*.md
