@@ -34,24 +34,28 @@ export default function ReadyTimePicker({productIds, orderType, date, time, onCh
 }) {
     const [slots, setSlots] = useState<Record<string, string[]> | null>(null);
     const [preorder, setPreorder] = useState(false);
+    // Дни без доставки (самовывоз в эти дни есть) — чтобы объяснить, почему дата недоступна
+    const [deliveryClosed, setDeliveryClosed] = useState<{ date: string; reason: string }[]>([]);
     const [failed, setFailed] = useState(false);
     const idsKey = [...new Set(productIds)].sort((a, b) => a - b).join(",");
 
     useEffect(() => {
         let cancelled = false;
         setFailed(false);
-        fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/order/schedule?ids=${idsKey}`)
+        // Свободные дни для доставки и самовывоза разные: при смене способа список запрашивается заново
+        fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/order/schedule?ids=${idsKey}&type=${orderType}`)
             .then((res) => (res.ok ? res.json() : Promise.reject(new Error(String(res.status)))))
             .then((data) => {
                 if (cancelled) return;
                 setSlots(data.slots ?? {});
                 setPreorder(!!data.preorder);
+                setDeliveryClosed(Array.isArray(data.deliveryClosed) ? data.deliveryClosed : []);
             })
             .catch(() => !cancelled && setFailed(true));
         return () => {
             cancelled = true;
         };
-    }, [idsKey]);
+    }, [idsKey, orderType]);
 
     const days = useMemo(() => Object.keys(slots ?? {}), [slots]);
     const daySlots = date && slots ? slots[date] ?? [] : [];
@@ -82,6 +86,21 @@ export default function ReadyTimePicker({productIds, orderType, date, time, onCh
 
     return (
         <div className="space-y-4">
+            {orderType === "delivery" && deliveryClosed.length > 0 && (
+                <p className={`${manrope.className} flex items-start gap-2 rounded-xl bg-[#FFF6E8] p-3 text-sm text-[#7A4A12]`}>
+                    <Info className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true"/>
+                    <span>
+                        {deliveryClosed.map((d, i) => (
+                            <span key={d.date}>
+                                {i > 0 && ", "}
+                                <strong>{shortDate(d.date)}</strong> ({d.reason})
+                            </span>
+                        ))}
+                        : no delivery on this day, but collection orders are still available.
+                    </span>
+                </p>
+            )}
+
             {preorder && days[0] && (
                 <p className={`${manrope.className} flex items-start gap-2 rounded-xl bg-[#FFF6E8] p-3 text-sm text-[#7A4A12]`}>
                     <Info className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true"/>

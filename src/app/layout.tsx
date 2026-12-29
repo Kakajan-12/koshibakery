@@ -2,6 +2,7 @@ import type {Metadata} from "next";
 import "./globals.css";
 import {Toaster} from "@/components/ui/sonner"
 import Header from "@/components/Header";
+import SeasonalNotice from "@/components/SeasonalNotice";
 import Footer from "@/components/Footer";
 import {CategoryProvider} from "@/app/context/CategoryContext";
 import {CartProvider} from "@/app/context/CartContext";
@@ -39,6 +40,7 @@ export default function RootLayout({
                 <Header />
                 {children}
                 <Footer />
+                <SeasonalNotice />
             </CartProvider>
         </CategoryProvider>
         </AuthProvider>
